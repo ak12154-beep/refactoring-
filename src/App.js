@@ -1,25 +1,36 @@
-import logo from './logo.svg';
-import './App.css';
+import { useMemo, useState } from "react"
+import SearchInput from "./components/SearchInput"
+import UserList from "./components/UserList"
+import { useFetch } from "./hooks/useFetch"
+import { getUsers } from "./services/userService"
 
-function App() {
+export default function App() {
+  const [search, setSearch] = useState("");
+
+  const {
+    data: users,
+    loading,
+    error,
+  } = useFetch(getUsers);
+
+  const filteredUsers = useMemo(() => {
+    return users.filter((user) =>
+      user.name.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [users, search]);
+
+  if (loading) {
+    return <p>Loading users...</p>;
+  }
+  if (error) {
+    return <p>Error: {error}</p>;
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>Users</h1>
+      <SearchInput value={search} onChange={setSearch} />
+      <UserList users={filteredUsers} />
     </div>
   );
 }
-
-export default App;
